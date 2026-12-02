@@ -61,16 +61,23 @@
     const extraProjects = value.extraProjects.map(project);
     const ids = projects.concat(extraProjects).map(item => item.id);
     if (new Set(ids).size !== ids.length) throw new Error('项目标识不能重复');
+    const projectOrder = value.projectOrder === undefined ? ids : value.projectOrder;
+    if (!Array.isArray(projectOrder) || projectOrder.length !== ids.length || new Set(projectOrder).size !== ids.length || projectOrder.some(id => !ids.includes(id))) throw new Error('作品展示顺序必须完整包含所有作品，不能重复或包含未知作品');
     const about = {};
     for (const field of ['intro', 'background', 'skills', 'experience']) about[field] = text(value.about?.[field], field);
     const contact = { email: text(value.contact?.email, '邮箱', 254), socialLabel: text(value.contact?.socialLabel, '社交平台名称', 120), socialUrl: link(value.contact?.socialUrl || '') };
     if (contact.email && !/^[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/.test(contact.email)) throw new Error('请填写有效的邮箱地址');
-    return { schemaVersion: 1, projects, extraProjects, about, contact, resume: { path: asset(value.resume?.path || '', 'resume'), label: text(value.resume?.label || '下载简历 PDF', '简历链接名称', 80, true) } };
+    return { schemaVersion: 1, projects, extraProjects, projectOrder: [...projectOrder], about, contact, resume: { path: asset(value.resume?.path || '', 'resume'), label: text(value.resume?.label || '下载简历 PDF', '简历链接名称', 80, true) } };
+  }
+  function orderedProjects(value) {
+    const projects = value.projects.concat(value.extraProjects);
+    const byId = new Map(projects.map(item => [item.id, item]));
+    return (value.projectOrder || projects.map(item => item.id)).map(id => byId.get(id));
   }
   function references(value) {
     return [...new Set(value.projects.concat(value.extraProjects).map(item => item.cover).concat(value.resume.path).filter(Boolean))];
   }
-  const api = Object.freeze({ validate, asset, references, coreIds, categories, sectionKeys, linkTypes });
+  const api = Object.freeze({ validate, asset, references, orderedProjects, coreIds, categories, sectionKeys, linkTypes });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PortfolioContent = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

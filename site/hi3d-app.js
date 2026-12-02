@@ -175,7 +175,7 @@ function showPreview(index) {
   state.phase='preview'; save(); machine();
   element('previewArt').style.setProperty('--art',project.bg);
   element('previewArt').innerHTML=projectArtwork(project,index);
-  element('previewCategory').textContent=`${String(index+1).padStart(2,'0')} / ${project.type}`;
+  element('previewCategory').textContent=`${String(portfolioProjects.findIndex(item=>item.id===project.id)+1).padStart(2,'0')} / ${project.type}`;
   element('previewTitle').textContent=project.title;
   element('previewEnglish').textContent=project.english;
   element('previewDescription').textContent=project.description;
@@ -310,7 +310,7 @@ document.addEventListener('visibilitychange',syncVisibility);
 const contentButtons=[element('drawTop'),element('knob'),element('girl')];
 contentButtons.forEach(button=>button.disabled=true);
 window.PortfolioReady.then(content=>{
-  if(content){projects=content.projects;portfolioProjects=content.projects.concat(content.extraProjects);window.PortfolioView.apply(content);}
+  if(content){projects=content.projects;portfolioProjects=window.PortfolioContent.orderedProjects(content);window.PortfolioView.apply(content);}
   machine(); collection(); route(); syncMotion();
   contentButtons.forEach(button=>button.disabled=false);
   if(state.phase==='preview') showPreview(state.drawn);
