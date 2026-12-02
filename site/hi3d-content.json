@@ -143,30 +143,35 @@
     },
     {
       "id": "match-3-game",
-      "title": "三消小游戏",
-      "english": "MATCH-3 GAME",
-      "type": "游戏原型",
-      "description": "独立制作的简单三消小游戏，探索规则、交互与实现。",
+      "title": "找小猫 · 3D 三消寻猫",
+      "english": "FIND THE CAT",
+      "type": "3D 网页游戏",
+      "description": "翻翻堆叠的玩具，凑齐三个相同的物件，在倒计时结束前找到躲起来的小猫。",
       "role": "交互设计 / 独立制作",
-      "focus": "游戏规则、操作反馈、原型过程与实现复盘。",
+      "focus": "三消规则、3D 物件交互、主题关卡与操作反馈设计。",
       "symbol": "▦",
       "category": "EXPERIMENTS",
       "color": "#c4d5bd",
       "pale": "#f4f8ec",
       "bg": "#f0efe6",
-      "cover": "",
-      "demoUrl": "",
+      "cover": "assets/hi3d-find-cat-cover.webp",
+      "demoUrl": "https://lantai121003-eng.github.io/find-the-cat/",
       "linkType": "demo",
-      "linkLabel": "",
-      "displayMode": "external",
-      "resourceLinks": [],
+      "linkLabel": "开始找小猫",
+      "displayMode": "embed",
+      "resourceLinks": [
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/lantai121003-eng/find-the-cat"
+        }
+      ],
       "sections": {
-        "overview": "",
-        "problem": "",
-        "thinking": "",
-        "design": "",
-        "outcome": "",
-        "materials": ""
+        "overview": "一个结合 3D 物件消除与寻猫目标的网页小游戏。点选箱内露出的物件，同类三件自动消除，逐步找到藏起来的小猫。\n包含“玩具大作战”“零食躲猫猫”“行李箱奇遇”三个主题关卡。我的角色：交互设计 / 独立制作；项目时间与具体制作过程待补充。",
+        "problem": "设计关注：让初次试玩的用户快速理解“点选物件、凑三消除、找到小猫”的目标，同时在有限收纳格与倒计时之间做出选择。\n目标用户研究、需求验证与创作缘起待补充。",
+        "thinking": "体验路径：选择关卡 → 点选可见物件 → 同类凑三消除 → 清理堆叠 → 找到小猫。\n七格收纳栏与倒计时构成操作约束；提示、撤回、移出一件和猫爪拨物提供不同的调整方式。主题关卡与猫咪收藏承接完成后的反馈。",
+        "design": "使用 Three.js 展示 3D 物件与小猫，支持点选、缩放和拖动查看。通关后可旋转查看对应小猫。\n作品集在进入本页后自动加载试玩；返回收藏或暂停演示时释放嵌入页面。具体开发过程、AI 工具使用与关键设计取舍待补充。",
+        "outcome": "已提供可公开访问的网页试玩与 GitHub 仓库，可直接体验游戏规则和交互。\n用户反馈、使用数据、性能测量与个人复盘尚未提供，不展示未经验证的成果指标。",
+        "materials": "可通过本页直接试玩，或使用“开始找小猫”在新窗口打开完整游戏；上方同时提供 GitHub 源码链接。\n试玩无需登录，需要支持 WebGL 的现代浏览器。解锁与收藏进度保存在当前浏览器，不在设备间同步。"
       }
     }
   ],

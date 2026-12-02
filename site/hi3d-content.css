@@ -10,6 +10,18 @@
 .experience-controls .button{white-space:nowrap}
 @media(max-width:650px){.detailart:has(.content-cover){padding:12px}.experience-stage,.experience-stage.is-live{height:min(760px,85svh);min-height:480px;max-height:none}.experience-heading{flex-wrap:wrap}.experience-footer p{flex-basis:240px}.demo-poster{padding:12px}}
 
+.experience-stage[data-project="match-3-game"].is-live {
+  height: 1020px;
+  min-height: 0;
+  max-height: none;
+}
+
+@media (max-width: 650px) {
+  .experience-stage[data-project="match-3-game"].is-live {
+    height: 1140px;
+  }
+}
+
 .card .art:has(> .content-cover--website) {
   padding: 0;
   aspect-ratio: 3 / 2;

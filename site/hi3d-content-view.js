@@ -36,6 +36,7 @@ window.PortfolioView = {
   bindExperience(project) {
     const stage = document.getElementById('experienceStage');
     if (!stage || !project.demoUrl || project.displayMode !== 'embed') return;
+    stage.dataset.project = project.id;
     const original = stage.innerHTML;
     const reload = document.getElementById('reloadExperience');
     const stop = document.getElementById('stopExperience');
