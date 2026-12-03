@@ -10,7 +10,10 @@ let portfolioProjects = projects;
 const escapeContent = value => window.PortfolioView.escape(value);
 const projectArtwork = (project,index,preview=false) => {
   const alt=escapeContent(project.title)+'作品封面';
-  if(preview&&project.previewCover) return `<picture class="preview-cover"><source media="(max-width:700px)" srcset="${escapeContent(project.cover||project.previewCover)}"><img class="content-cover content-cover--website content-cover--preview" data-project="${escapeContent(project.id)}" src="${escapeContent(project.previewCover)}" alt="${alt}" decoding="async"></picture>`;
+  if(preview&&project.previewCover) {
+    const mobileSource=project.id==='match-3-game'?'':`<source media="(max-width:700px)" srcset="${escapeContent(project.cover||project.previewCover)}">`;
+    return `<picture class="preview-cover">${mobileSource}<img class="content-cover content-cover--website content-cover--preview" data-project="${escapeContent(project.id)}" src="${escapeContent(project.previewCover)}" alt="${alt}" decoding="async"></picture>`;
+  }
   return project.cover ? `<img class="content-cover${['ai-fashion-saas','ai-3d-customization','birthday-website','match-3-game'].includes(project.id)?' content-cover--website':''}" data-project="${escapeContent(project.id)}" src="${escapeContent(project.cover)}" alt="${alt}" loading="lazy">` : capsule(project,index);
 };
 const categoryLabels = {'ALL':'全部作品', 'AI PRODUCTS':'AI 产品', 'EXPERIMENTS':'交互实验', 'CREATIVE WORKS':'创意作品'};
