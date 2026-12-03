@@ -1,10 +1,10 @@
 {
-  "version": "gameplay-static-20261203",
+  "version": "content-20261203093818760",
   "owner": "lantai121003-eng",
   "repository": "my-inspiration-gacha",
   "entry": "hi3d-my-capsules.html",
   "entrySha256": "85f0cb505b7f64cb4a30a8f91d290a8a3254339da6bd289fd9f14eece862d773",
   "resourceCount": 224,
-  "contentSha256": "f216449db722a9d9750e259cb90de08d41af460714447f07b1eace4383a0f20e",
+  "contentSha256": "0166b3ff53a553fbc19b3e3770d8a51ed9aef26318f248ca90d0c68d20b1131e",
   "contentFile": "hi3d-content.json"
 }
