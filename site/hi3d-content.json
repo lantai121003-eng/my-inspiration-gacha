@@ -160,7 +160,7 @@
       "pale": "#f4f8ec",
       "bg": "#f0efe6",
       "cover": "assets/hi3d-find-cat-cover.webp",
-      "previewCover": "assets/hi3d-find-cat-gameplay-cover.webp",
+      "previewCover": "assets/hi3d-find-cat-gameplay-captioned.webp",
       "demoUrl": "https://lantai121003-eng.github.io/find-the-cat/",
       "linkType": "demo",
       "linkLabel": "开始找小猫",

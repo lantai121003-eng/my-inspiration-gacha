@@ -1,10 +1,10 @@
 {
-  "version": "content-20261203093818760",
+  "version": "content-20261203101610618",
   "owner": "lantai121003-eng",
   "repository": "my-inspiration-gacha",
   "entry": "hi3d-my-capsules.html",
   "entrySha256": "85f0cb505b7f64cb4a30a8f91d290a8a3254339da6bd289fd9f14eece862d773",
-  "resourceCount": 224,
-  "contentSha256": "0166b3ff53a553fbc19b3e3770d8a51ed9aef26318f248ca90d0c68d20b1131e",
+  "resourceCount": 225,
+  "contentSha256": "a25fb2d658beb221ac0d47cc217530ef2c0731b0ccededeb97409dce631d9f86",
   "contentFile": "hi3d-content.json"
 }
