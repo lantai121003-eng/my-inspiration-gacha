@@ -35,6 +35,7 @@
       output[field] = value[field];
     }
     output.cover = asset(value.cover || '', 'cover');
+    output.previewCover = asset(value.previewCover || '', 'cover');
     output.demoUrl = link(value.demoUrl || '');
     output.linkType = value.linkType === undefined ? 'demo' : value.linkType;
     if (!Object.hasOwn(linkTypes, output.linkType)) throw new Error('请选择有效的项目链接类型');
@@ -74,10 +75,13 @@
     const byId = new Map(projects.map(item => [item.id, item]));
     return (value.projectOrder || projects.map(item => item.id)).map(id => byId.get(id));
   }
-  function references(value) {
-    return [...new Set(value.projects.concat(value.extraProjects).map(item => item.cover).concat(value.resume.path).filter(Boolean))];
+  function gachaProjects(value) {
+    return orderedProjects(value).filter(item => coreIds.includes(item.id));
   }
-  const api = Object.freeze({ validate, asset, references, orderedProjects, coreIds, categories, sectionKeys, linkTypes });
+  function references(value) {
+    return [...new Set(value.projects.concat(value.extraProjects).flatMap(item => [item.cover, item.previewCover]).concat(value.resume.path).filter(Boolean))];
+  }
+  const api = Object.freeze({ validate, asset, references, orderedProjects, gachaProjects, coreIds, categories, sectionKeys, linkTypes });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PortfolioContent = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

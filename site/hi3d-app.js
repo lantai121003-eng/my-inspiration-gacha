@@ -8,7 +8,11 @@ let projects = [
 ];
 let portfolioProjects = projects;
 const escapeContent = value => window.PortfolioView.escape(value);
-const projectArtwork = (project,index) => project.cover ? `<img class="content-cover${['ai-fashion-saas','ai-3d-customization','birthday-website','match-3-game'].includes(project.id)?' content-cover--website':''}" data-project="${escapeContent(project.id)}" src="${escapeContent(project.cover)}" alt="${escapeContent(project.title)}作品封面" loading="lazy">` : capsule(project,index);
+const projectArtwork = (project,index,preview=false) => {
+  const alt=escapeContent(project.title)+'作品封面';
+  if(preview&&project.previewCover) return `<picture class="preview-cover"><source media="(max-width:700px)" srcset="${escapeContent(project.cover||project.previewCover)}"><img class="content-cover content-cover--website content-cover--preview" data-project="${escapeContent(project.id)}" src="${escapeContent(project.previewCover)}" alt="${alt}" decoding="async"></picture>`;
+  return project.cover ? `<img class="content-cover${['ai-fashion-saas','ai-3d-customization','birthday-website','match-3-game'].includes(project.id)?' content-cover--website':''}" data-project="${escapeContent(project.id)}" src="${escapeContent(project.cover)}" alt="${alt}" loading="lazy">` : capsule(project,index);
+};
 const categoryLabels = {'ALL':'全部作品', 'AI PRODUCTS':'AI 产品', 'EXPERIMENTS':'交互实验', 'CREATIVE WORKS':'创意作品'};
 const capsuleDiameter = 80;
 const capsuleLayout = [
@@ -20,9 +24,10 @@ const capsuleLayout = [
   {x:178, y:250, layer:4, angle:14, rest:9.8, mixX:-16, mixY:-30}
 ];
 const key='hi3d-my-capsules-v1',element=id=>document.getElementById(id);
-function initial(){return {first:0,order:null,position:0,drawn:null,phase:'idle'}}
-function load(){try{const value=JSON.parse(localStorage.getItem(key));if(!value||!Number.isInteger(value.first)||value.first<0||value.first>6||!Number.isInteger(value.position)||value.position<0||value.position>6||!['idle','fallen','preview'].includes(value.phase)||!(value.drawn===null||Number.isInteger(value.drawn)&&value.drawn>=0&&value.drawn<6)||value.order!==null&&(!Array.isArray(value.order)||value.order.length!==6||new Set(value.order).size!==6||value.order.some(item=>!Number.isInteger(item)||item<0||item>5))||value.first<6&&(value.order!==null||value.position!==0)||value.phase!=='idle'&&value.drawn===null)return initial();return value}catch{return initial()}}
-let state=load(), busy=false, activeFilter='ALL', lastFocus=null, sound=false, audio=null, audioOutput=null;
+function initial(){return window.PortfolioDrawState.initial()}
+function projectIds(){return projects.map(project=>project.id)}
+function load(){try{return window.PortfolioDrawState.restore(JSON.parse(localStorage.getItem(key)),projectIds(),window.PortfolioContent.coreIds)}catch{return initial()}}
+let state=initial(), busy=false, activeFilter='ALL', lastFocus=null, sound=false, audio=null, audioOutput=null;
 let drawEpoch=0;
 const sequenceWaiters = new Map();
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
@@ -53,7 +58,7 @@ function positionDrop() {
   element('drop').style.left=`${outlet.left-scene.left+outlet.width/2-32}px`;
   element('drop').style.top=`${outlet.top-scene.top+outlet.height/2-32}px`;
 }
-function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
+function save(){try{localStorage.setItem(key,JSON.stringify(window.PortfolioDrawState.serialize(state,projectIds())))}catch{}}
 function capsule(project,index,button=false) {
   const tag=button?'button':'span';
   const attributes=button?`type="button" aria-label="查看${escapeContent(project.title)}" data-project="${index}"`:'';
@@ -74,7 +79,7 @@ function status() {
 function machine() {
   element('globe').innerHTML=projects.map((project,index)=>capsule(project,index,true)).join('');
   element('globe').querySelectorAll('.capsule').forEach((node,index)=>{
-    const collected=state.first<6&&index<state.first||state.first===6&&!state.order||state.order&&state.order.slice(0,state.position).includes(index);
+    const collected=state.first<6&&state.collectedIds.includes(projects[index].id)||state.first===6&&!state.order||state.order&&state.order.slice(0,state.position).includes(index);
     node.classList.toggle('gone',Boolean(collected));
     node.tabIndex=collected?-1:0;
     node.setAttribute('aria-hidden',String(Boolean(collected)));
@@ -133,7 +138,7 @@ async function draw(event) {
   if(state.first===6&&(!state.order||state.position===6)) {
     state.order=shuffle(); state.position=0; save(); machine();
   }
-  const index=state.first<6?state.first:state.order[state.position];
+  const index=window.PortfolioDrawState.nextIndex(state,projectIds());
   setStage('starting');
   await characterMotion.setPose('operating',380);
   if(epoch!==drawEpoch) return;
@@ -151,7 +156,7 @@ async function draw(event) {
   setStage('settling');
   await waitFor(200);
   if(epoch!==drawEpoch) return;
-  if(state.first<6) state.first++; else state.position++;
+  if(state.first<6) { state.collectedIds.push(projects[index].id); state.first=state.collectedIds.length; } else state.position++;
   state.drawn=index; state.phase='fallen'; save(); busy=false;
   element('knob').classList.remove('spin');
   element('machine').classList.remove('dispensing');
@@ -174,7 +179,7 @@ function showPreview(index) {
   if(!lastFocus?.isConnected) lastFocus=document.activeElement;
   state.phase='preview'; save(); machine();
   element('previewArt').style.setProperty('--art',project.bg);
-  element('previewArt').innerHTML=projectArtwork(project,index);
+  element('previewArt').innerHTML=projectArtwork(project,index,true);
   element('previewCategory').textContent=`${String(portfolioProjects.findIndex(item=>item.id===project.id)+1).padStart(2,'0')} / ${project.type}`;
   element('previewTitle').textContent=project.title;
   element('previewEnglish').textContent=project.english;
@@ -310,7 +315,8 @@ document.addEventListener('visibilitychange',syncVisibility);
 const contentButtons=[element('drawTop'),element('knob'),element('girl')];
 contentButtons.forEach(button=>button.disabled=true);
 window.PortfolioReady.then(content=>{
-  if(content){projects=content.projects;portfolioProjects=window.PortfolioContent.orderedProjects(content);window.PortfolioView.apply(content);}
+  if(content){projects=window.PortfolioContent.gachaProjects(content);portfolioProjects=window.PortfolioContent.orderedProjects(content);window.PortfolioView.apply(content);}
+  state=load();
   machine(); collection(); route(); syncMotion();
   contentButtons.forEach(button=>button.disabled=false);
   if(state.phase==='preview') showPreview(state.drawn);
