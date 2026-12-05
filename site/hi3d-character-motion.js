@@ -5,7 +5,7 @@ const characterMotion = (() => {
   const rig = girl.querySelector('.character-rig');
   const head = girl.querySelector('.head-part');
   const arm = girl.querySelector('.arm-front');
-  const manifestUrl = new URL('girl/hi3d-animation.json?v=video-entry-brisk-13', document.currentScript.src);
+  const manifestUrl = new URL('girl/hi3d-animation.json?v=atlas-20261205-1', document.currentScript.src);
   const sequences = {};
   const motion = { stride: 68, cycleDuration: .8, rampDuration: .16, brakeDistance: 4, settleDuration: 180, brakeDuration: 800, approachDistance: 28 };
   const operation = { arm: 70, head: 0 };
@@ -21,7 +21,8 @@ const characterMotion = (() => {
   let idleIndex = 0;
   let idleLoopStart = 0;
   let loaded = false;
-  let actionReady = Promise.resolve();
+  let actionReady = null;
+  let loadSequence;
   let unavailable = false;
   let currentPose = 'ready';
 
@@ -75,7 +76,9 @@ const characterMotion = (() => {
     const key = `${name}:${safeIndex}`;
     if (currentFrame !== key) {
       context.clearRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(frames[safeIndex].image, 0, 0);
+      const frame = frames[safeIndex];
+      if (frame.sourceX !== undefined) context.drawImage(frame.image, frame.sourceX, frame.sourceY, 256, 288, 0, 0, 256, 288);
+      else context.drawImage(frame.image, 0, 0);
       currentFrame = key;
     }
     girl.dataset.sequence = name;
@@ -310,44 +313,63 @@ const characterMotion = (() => {
       for (const key of Object.keys(motion)) {
         if (Number.isFinite(manifest.motion?.[key]) && manifest.motion[key] > 0) motion[key] = manifest.motion[key];
       }
-      async function loadFrames(entries) {
-        return Promise.all(entries.map(async entry => {
-          const image = new Image();
-          const imageUrl = new URL(entry.path, manifestUrl);
-          imageUrl.searchParams.set('v', manifest.revision || 'hands-free-1');
-          image.src = imageUrl.href;
-          await image.decode();
-          if (image.naturalWidth !== 256 || image.naturalHeight !== 288) throw new Error('Character frame dimensions do not match');
-          return { ...entry, image };
-        }));
+      const images = new Map();
+      const pending = new Map();
+      function loadImage(relative, priority = 'low') {
+        if (!images.has(relative)) {
+          images.set(relative, (async () => {
+            const image = new Image();
+            const imageUrl = new URL(relative, manifestUrl);
+            imageUrl.searchParams.set('v', manifest.revision || 'hands-free-1');
+            image.fetchPriority = priority;
+            image.decoding = 'async';
+            image.src = imageUrl.href;
+            await image.decode();
+            return image;
+          })());
+        }
+        return images.get(relative);
       }
-      if (Object.values(manifest.sequences).some(entries => !entries.length)) throw new Error('Empty character sequence');
-      const essentials = ['walk', 'slow_down'];
-      await Promise.all(essentials.map(async name => { sequences[name] = await loadFrames(manifest.sequences[name]); }));
-      sequences.idle = await loadFrames(manifest.sequences.idle.slice(0, 1));
-      actionReady = Promise.all([
-        loadFrames(manifest.sequences.idle.slice(1)).then(frames => {
-          sequences.idle.push(...frames);
-          idleLoopStart = Number.isInteger(manifest.idleLoopStart) && manifest.idleLoopStart >= 0 && manifest.idleLoopStart < sequences.idle.length ? manifest.idleLoopStart : 0;
-          girl.dataset.idleMotion = sequences.idle.length > 1 ? 'frames' : 'still';
-          if (!animation) startIdle(true);
-        }),
-        ...Object.entries(manifest.sequences).filter(([name]) => !essentials.includes(name) && name !== 'idle').map(async ([name, entries]) => {
-          sequences[name] = await loadFrames(entries);
-        })
-      ]).catch(() => {
-        unavailable = true;
-        girl.dataset.assets = 'unavailable';
-        girl.classList.add('has-fallback');
-        document.getElementById('sceneNote').hidden = false;
-      });
-      idleLoopStart = Number.isInteger(manifest.idleLoopStart) && manifest.idleLoopStart >= 0 && manifest.idleLoopStart < sequences.idle.length ? manifest.idleLoopStart : 0;
-      girl.dataset.idleMotion = sequences.idle.length > 1 ? 'frames' : 'still';
+      loadSequence = (name, priority = 'low') => {
+        if (!pending.has(name)) pending.set(name, (async () => {
+          const entries = manifest.sequences[name];
+          if (!entries?.length) throw new Error('Empty character sequence');
+          const atlas = manifest.atlases?.[name];
+          let frames;
+          if (atlas) {
+            const image = await loadImage(atlas.path, priority);
+            if (image.naturalWidth !== atlas.columns * 256 || image.naturalHeight !== Math.ceil(entries.length / atlas.columns) * 288) throw new Error('Character atlas dimensions do not match');
+            frames = entries.map((entry, index) => ({ ...entry, image, sourceX: index % atlas.columns * 256, sourceY: Math.floor(index / atlas.columns) * 288 }));
+          } else {
+            frames = await Promise.all(entries.map(async entry => {
+              const image = await loadImage(entry.path, priority);
+              if (image.naturalWidth !== 256 || image.naturalHeight !== 288) throw new Error('Character frame dimensions do not match');
+              return { ...entry, image };
+            }));
+          }
+          sequences[name] = frames;
+          return frames;
+        })());
+        return pending.get(name);
+      };
+      const poster = await loadImage(manifest.poster || manifest.sequences.idle[0].path, 'high');
+      sequences.idle = [{ ...manifest.sequences.idle[0], image: poster }];
+      const entering = !location.hash || location.hash === '#home';
+      if (entering) await Promise.all(['walk', 'slow_down'].map(name => loadSequence(name, 'high')));
+      idleLoopStart = 0;
+      girl.dataset.idleMotion = 'still';
       loaded = true;
       girl.dataset.assets = 'ready';
       if (!animation) startIdle(true);
+      setTimeout(() => {
+        loadSequence('idle').then(() => {
+          idleLoopStart = Number.isInteger(manifest.idleLoopStart) && manifest.idleLoopStart >= 0 && manifest.idleLoopStart < sequences.idle.length ? manifest.idleLoopStart : 0;
+          girl.dataset.idleMotion = sequences.idle.length > 1 ? 'frames' : 'still';
+          if (!animation) startIdle(true);
+        }).catch(() => { document.getElementById('sceneNote').hidden = false; });
+      }, 1500);
       return true;
-    } catch (error) {
+    } catch {
       unavailable = true;
       girl.dataset.assets = 'unavailable';
       girl.classList.add('has-fallback');
@@ -355,6 +377,19 @@ const characterMotion = (() => {
       return false;
     }
   })();
+
+  function prepareActions() {
+    if (!actionReady) actionReady = assetsReady.then(available => {
+      if (!available) return;
+      return Promise.all(['operate_reach', 'operate_turn', 'operate_release', 'surprise', 'happy'].map(name => loadSequence(name, 'high')));
+    }).catch(() => {
+      unavailable = true;
+      girl.dataset.assets = 'unavailable';
+      girl.classList.add('has-fallback');
+      document.getElementById('sceneNote').hidden = false;
+    });
+    return actionReady;
+  }
 
   function enter() {
     finishEntry();
@@ -424,11 +459,12 @@ const characterMotion = (() => {
     playAction(name) {
       const reaction = ['surprise', 'happy'].includes(name);
       if (reaction && !reactionAllowed()) return Promise.resolve();
-      return Promise.all([assetsReady, entryPromise, actionReady]).then(([available]) => {
+      return Promise.all([assetsReady, entryPromise, prepareActions()]).then(async ([available]) => {
         if (!available || !['jump', 'surprise', 'happy'].includes(name) || reaction && !reactionAllowed()) return;
+        try { await loadSequence(name); } catch { document.getElementById('sceneNote').hidden = false; return; }
         return reaction && sequences[name]?.[0]?.duration ? playClip(name) : play(name);
       });
     },
-    get ready() { return Promise.all([entryPromise, actionReady]); }
+    get ready() { return Promise.all([entryPromise, prepareActions()]); }
   };
 })();

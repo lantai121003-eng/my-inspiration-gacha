@@ -1387,7 +1387,7 @@
       }
     ]
   },
-  "revision": "video-entry-brisk-13",
+  "revision": "atlas-20261205-1",
   "motion": {
     "stride": 68,
     "cycleDuration": 0.8,
@@ -1474,5 +1474,44 @@
     "manifest": "../girl-surprise-video/hi3d-surprise-frames.json",
     "machineFromVideoIncluded": false,
     "fps": 24.0
-  }
+  },
+  "atlases": {
+    "walk": {
+      "path": "atlases/hi3d-walk-atlas.webp",
+      "columns": 6
+    },
+    "slow_down": {
+      "path": "atlases/hi3d-slow_down-atlas.webp",
+      "columns": 6
+    },
+    "idle": {
+      "path": "atlases/hi3d-idle-atlas.webp",
+      "columns": 6
+    },
+    "jump": {
+      "path": "atlases/hi3d-jump-atlas.webp",
+      "columns": 6
+    },
+    "happy": {
+      "path": "atlases/hi3d-happy-atlas.webp",
+      "columns": 6
+    },
+    "surprise": {
+      "path": "atlases/hi3d-surprise-atlas.webp",
+      "columns": 6
+    },
+    "operate_reach": {
+      "path": "atlases/hi3d-operate_reach-atlas.webp",
+      "columns": 6
+    },
+    "operate_turn": {
+      "path": "atlases/hi3d-operate_turn-atlas.webp",
+      "columns": 2
+    },
+    "operate_release": {
+      "path": "atlases/hi3d-operate_release-atlas.webp",
+      "columns": 6
+    }
+  },
+  "poster": "atlases/hi3d-idle-poster.webp"
 }

@@ -31,7 +31,7 @@ window.PortfolioView = {
     if (!project.demoUrl || project.displayMode !== 'embed') return '';
     const escape = this.escape;
     const host = new URL(project.demoUrl).hostname;
-    return `<section class="project-experience" aria-labelledby="experienceTitle"><div class="experience-heading"><div><p class="eyebrow">LIVE EXPERIENCE / 在线体验</p><h2 id="experienceTitle">不止看介绍，亲自试一试。</h2></div><a class="textlink" href="${escape(project.demoUrl)}" target="_blank" rel="noopener noreferrer">新窗口打开 ↗</a></div><div class="demo-browser"><div class="browser-bar"><span class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="browser-host">${escape(host)}</span><span class="browser-label">交互演示</span></div><div class="experience-stage" id="experienceStage">${project.cover ? `<img class="demo-poster" src="${escape(project.cover)}" alt="${escape(project.title)}页面预览" decoding="async">` : `<div class="demo-poster demo-placeholder" style="--art:${project.bg}"><span>${escape(project.symbol)}</span></div>`}</div><div class="experience-footer"><p id="experienceStatus" role="status">进入详情后自动连接演示；若原网站限制嵌入，请新窗口打开。</p><div class="experience-controls"><button class="button" id="reloadExperience" type="button">重新加载</button><button class="button" id="stopExperience" type="button">暂停演示</button></div></div></div></section>`;
+    return `<section class="project-experience" aria-labelledby="experienceTitle"><div class="experience-heading"><div><p class="eyebrow">LIVE EXPERIENCE / 在线体验</p><h2 id="experienceTitle">在这里试用</h2></div><a class="textlink" href="${escape(project.demoUrl)}" target="_blank" rel="noopener noreferrer">新窗口打开 ↗</a></div><div class="demo-browser"><div class="browser-bar"><span class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="browser-host">${escape(host)}</span><span class="browser-label">交互演示</span></div><div class="experience-stage" id="experienceStage">${project.cover ? `<img class="demo-poster" src="${escape(project.cover)}" alt="${escape(project.title)}页面预览" decoding="async">` : `<div class="demo-poster demo-placeholder" style="--art:${project.bg}"><span>${escape(project.symbol)}</span></div>`}</div><div class="experience-footer"><p id="experienceStatus" role="status">演示自动加载。遇到登录或显示限制，可在新窗口打开。</p><div class="experience-controls"><button class="button" id="reloadExperience" type="button">重新加载</button><button class="button" id="stopExperience" type="button">暂停演示</button></div></div></div></section>`;
   },
   bindExperience(project) {
     const stage = document.getElementById('experienceStage');
@@ -54,7 +54,7 @@ window.PortfolioView = {
       stage.classList.add('is-live');
       stop.hidden = false;
       reload.textContent = '重新加载';
-      status.textContent = '已自动连接外部演示，无需点击加载。如遇空白、登录或布局限制，请使用「新窗口打开」。';
+      status.textContent = '演示自动加载中。如遇登录、空白或显示不全，请在新窗口打开。';
     };
     reload.onclick = start;
     stop.onclick = () => {
@@ -91,20 +91,19 @@ window.PortfolioView = {
       pending.textContent = '简历文件待上传，暂不提供下载';
       experience.append(pending);
     }
-    const information = document.querySelectorAll('#contact > div:last-child > p');
-    const setContact = (node, text, url) => {
+    const setContact = (selector, text, url) => {
+      const node = document.querySelector(selector);
       node.replaceChildren();
       if (!url) { node.textContent = text; return; }
-      node.className = '';
       const anchor = document.createElement('a');
       anchor.textContent = text;
       anchor.href = url;
       if (url.startsWith('https:')) { anchor.target = '_blank'; anchor.rel = 'noopener noreferrer'; }
       node.append(anchor);
     };
-    setContact(information[0], content.contact.email || '邮箱：待补充', content.contact.email ? 'mailto:' + content.contact.email : '');
-    setContact(information[1], content.contact.socialLabel || (content.contact.socialUrl ? '社交主页 ↗' : '社交平台：待补充'), content.contact.socialUrl);
-    if (content.contact.email || content.contact.socialUrl) document.querySelector('#contact > div:first-child > .muted').textContent = '欢迎交流 AI 产品、设计与新的创作。';
+    setContact('[data-contact-email]', content.contact.email || '待补充', content.contact.email ? 'mailto:' + content.contact.email : '');
+    setContact('[data-contact-social]', content.contact.socialLabel || (content.contact.socialUrl ? '社交主页 ↗' : '待补充'), content.contact.socialUrl);
+    if (content.contact.email || content.contact.socialUrl) document.querySelector('[data-contact-note]').textContent = '欢迎交流产品、设计和新的创作。';
     const total = content.projects.length + content.extraProjects.length;
     if (total !== 6) {
       document.querySelector('#works .heading .muted').textContent = `关于 AI 产品、交互与创作的 ${total} 个实践。`;
